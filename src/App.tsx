@@ -11,8 +11,10 @@ export default function App() {
   const [email, setEmail] = useState('');
   const [brandName, setBrandName] = useState('');
   const [message, setMessage] = useState('');
+  const [honeypot, setHoneypot] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submissionStatus, setSubmissionStatus] = useState<'idle' | 'sent' | 'needs_activation'>('idle');
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const fullNameInputRef = useRef<HTMLInputElement>(null);
@@ -21,7 +23,7 @@ export default function App() {
     if (prefillNote && !message.trim()) {
       setMessage(prefillNote);
     }
-    setSubmitted(false);
+    setSubmissionStatus('idle');
     setFormError(null);
 
     const contactEl = document.getElementById('contact');
@@ -44,8 +46,10 @@ export default function App() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submitting) return;
+
     const trimmedName = fullName.trim();
     const trimmedEmail = email.trim();
     const trimmedBrand = brandName.trim();
@@ -73,8 +77,76 @@ export default function App() {
       return;
     }
 
+    if (honeypot) {
+      setSubmissionStatus('sent');
+      return;
+    }
+
     setFormError(null);
-    setSubmitted(true);
+    setSubmitting(true);
+
+    try {
+      const web3FormsKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
+
+      if (web3FormsKey) {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: web3FormsKey,
+            subject: `Free Brand Growth Concept — ${trimmedBrand}`,
+            from_name: trimmedName,
+            email: trimmedEmail,
+            brand: trimmedBrand,
+            message: trimmedMessage,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || 'Unable to send request.');
+        }
+        setSubmissionStatus('sent');
+      } else {
+        const res = await fetch(`https://formsubmit.co/ajax/${STUDIO_EMAIL}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            name: trimmedName,
+            email: trimmedEmail,
+            'Business/Brand Name': trimmedBrand,
+            message: trimmedMessage,
+            _subject: `Free Brand Growth Concept — ${trimmedBrand}`,
+            _template: 'table',
+            _captcha: 'false',
+            _honey: '',
+          }),
+        });
+
+        const data = await res.json();
+        const isSuccess = data?.success === true || data?.success === 'true';
+        const rawMsg = typeof data?.message === 'string' ? data.message.toLowerCase() : '';
+
+        if (isSuccess) {
+          setSubmissionStatus('sent');
+        } else if (rawMsg.includes('activat')) {
+          setSubmissionStatus('needs_activation');
+        } else {
+          throw new Error(data?.message || 'Unable to deliver your request right now.');
+        }
+      }
+    } catch {
+      setFormError(
+        `Could not send automatically right now. Please try again or email ${STUDIO_EMAIL} directly.`
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const mailtoHref = `mailto:${STUDIO_EMAIL}?subject=${encodeURIComponent(
@@ -286,43 +358,75 @@ export default function App() {
               {/* Right Column — Contact Form */}
               <div className="lg:col-span-7">
                 <div className="bg-[#FAF8F4] border border-[#E2DBCD] rounded-sm p-6 sm:p-10">
-                  {submitted ? (
+                  {submissionStatus !== 'idle' ? (
                     <div className="py-4 space-y-6">
                       <div className="inline-flex items-center gap-2 text-xs font-medium text-[#7A6035]">
                         <Check className="w-4 h-4" aria-hidden="true" />
-                        <span>Concept Request Ready</span>
+                        <span>
+                          {submissionStatus === 'sent'
+                            ? 'Concept Request Sent'
+                            : 'One-Time Inbox Activation Sent'}
+                        </span>
                       </div>
 
                       <h3 className="font-display text-2xl sm:text-3xl font-medium text-[#161513]">
                         Thank you, {fullName.trim()}.
                       </h3>
 
-                      <p className="text-sm sm:text-base text-[#4C4943] leading-relaxed max-w-lg">
-                        Your free brand growth concept request for{' '}
-                        <span className="font-medium text-[#161513]">{brandName.trim()}</span>{' '}
-                        is ready. Send it directly to our studio inbox below to receive your tailored creative concept.
-                      </p>
+                      {submissionStatus === 'sent' ? (
+                        <p className="text-sm sm:text-base text-[#4C4943] leading-relaxed max-w-lg">
+                          Your free brand growth concept request for{' '}
+                          <span className="font-medium text-[#161513]">{brandName.trim()}</span>{' '}
+                          has been delivered to our studio. We will review your message and reply to{' '}
+                          <span className="font-medium text-[#161513]">{email.trim()}</span>{' '}
+                          shortly.
+                        </p>
+                      ) : (
+                        <p className="text-sm sm:text-base text-[#4C4943] leading-relaxed max-w-lg">
+                          FormSubmit has sent a one-time activation email to{' '}
+                          <span className="font-medium text-[#161513]">{STUDIO_EMAIL}</span>.
+                          Open that email and click <strong>Activate Form</strong> so all future submissions arrive automatically—or send this inquiry directly right now below.
+                        </p>
+                      )}
 
                       <div className="pt-2 flex flex-wrap items-center gap-4">
-                        <a
-                          href={mailtoHref}
-                          className="inline-flex items-center gap-2 min-h-[48px] px-7 py-3 text-sm font-medium text-[#FAF8F4] bg-[#161513] hover:bg-[#8E7242] rounded-sm transition-colors duration-200 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8E7242]"
-                        >
-                          <span>Send to {STUDIO_EMAIL}</span>
-                          <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                        </a>
+                        {submissionStatus === 'needs_activation' && (
+                          <a
+                            href={mailtoHref}
+                            className="inline-flex items-center gap-2 min-h-[48px] px-7 py-3 text-sm font-medium text-[#FAF8F4] bg-[#161513] hover:bg-[#8E7242] rounded-sm transition-colors duration-200 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8E7242]"
+                          >
+                            <span>Send Directly via Email</span>
+                            <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                          </a>
+                        )}
 
                         <button
                           type="button"
-                          onClick={() => setSubmitted(false)}
+                          onClick={() => {
+                            setFullName('');
+                            setEmail('');
+                            setBrandName('');
+                            setMessage('');
+                            setSubmissionStatus('idle');
+                          }}
                           className="inline-flex items-center min-h-[48px] px-5 py-3 text-sm font-medium text-[#4C4943] hover:text-[#161513] border border-[#DDD5C5] hover:border-[#161513] rounded-sm transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8E7242]"
                         >
-                          Edit Details
+                          Submit Another Request
                         </button>
                       </div>
                     </div>
                   ) : (
                     <form onSubmit={handleSubmit} noValidate className="space-y-6">
+                      <input
+                        type="text"
+                        name="_honey"
+                        value={honeypot}
+                        onChange={(e) => setHoneypot(e.target.value)}
+                        tabIndex={-1}
+                        autoComplete="off"
+                        aria-hidden="true"
+                        className="hidden"
+                      />
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         <div>
                           <label
@@ -399,17 +503,25 @@ export default function App() {
                       </div>
 
                       {formError && (
-                        <p role="alert" className="text-xs font-medium text-[#8C2D19]">
-                          {formError}
-                        </p>
+                        <div role="alert" className="space-y-2">
+                          <p className="text-xs font-medium text-[#8C2D19]">{formError}</p>
+                          <a
+                            href={mailtoHref}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[#8E7242] hover:text-[#161513] underline underline-offset-4"
+                          >
+                            <span>Open in your email app instead</span>
+                            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          </a>
+                        </div>
                       )}
 
                       <div className="pt-1">
                         <button
                           type="submit"
-                          className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 min-h-[50px] px-8 py-3.5 text-sm font-medium text-[#FAF8F4] bg-[#161513] hover:bg-[#8E7242] rounded-sm transition-colors duration-200 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8E7242]"
+                          disabled={submitting}
+                          className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 min-h-[50px] px-8 py-3.5 text-sm font-medium text-[#FAF8F4] bg-[#161513] hover:bg-[#8E7242] disabled:opacity-60 disabled:cursor-not-allowed rounded-sm transition-colors duration-200 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8E7242]"
                         >
-                          <span>Get My Free Concept</span>
+                          <span>{submitting ? 'Sending Request...' : 'Get My Free Concept'}</span>
                           <ArrowUpRight
                             className="w-4 h-4 text-[#D8C5A0] group-hover:text-[#FAF8F4] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                             aria-hidden="true"
