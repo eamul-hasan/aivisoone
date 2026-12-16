@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { ArrowUpRight, Check, Copy } from 'lucide-react';
-import { AUDIENCES, STUDIO_EMAIL } from './data/studioData';
+import { AUDIENCES, STUDIO_EMAIL, STUDIO_INSTAGRAM_URL } from './data/studioData';
 
 const HERO_IMAGE = '/src/assets/images/hero_studio_production_1797418121544.jpg';
 
@@ -544,12 +544,26 @@ export default function App() {
             AIVISO STUDIO
           </p>
 
-          <a
-            href={`mailto:${STUDIO_EMAIL}`}
-            className="text-sm text-[#4C4943] hover:text-[#8E7242] transition-colors duration-200"
-          >
-            {STUDIO_EMAIL}
-          </a>
+          <div className="flex flex-wrap items-center gap-4 text-sm text-[#4C4943]">
+            <a
+              href={`mailto:${STUDIO_EMAIL}`}
+              className="hover:text-[#8E7242] transition-colors duration-200"
+            >
+              {STUDIO_EMAIL}
+            </a>
+            <span aria-hidden="true" className="text-[#B99B67]">
+              ·
+            </span>
+            <a
+              href={STUDIO_INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 hover:text-[#8E7242] transition-colors duration-200"
+            >
+              <span>Instagram</span>
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </footer>
     </div>

@@ -23,3 +23,5 @@ export const AUDIENCES: AudienceItem[] = [
 ];
 
 export const STUDIO_EMAIL = 'aivisostudio24@gmail.com';
+export const STUDIO_INSTAGRAM_URL = 'https://www.instagram.com/aivisostudio/';
+
