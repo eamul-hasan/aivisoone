@@ -1,6 +1,6 @@
 {
   "name": "AIVISO STUDIO",
-  "description": "AI-powered creative agency helping business owners, brands, and content creators grow in 90 days with premium video content and creative strategy.",
+  "description": "AI-powered creative agency helping business owners, brands, and content creators grow their brand in 90 days with AI content, premium video production, and creative strategy.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

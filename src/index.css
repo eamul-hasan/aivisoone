@@ -9,8 +9,8 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: #F7F6F2;
-    color: #111210;
+    background-color: #FAF8F4;
+    color: #161513;
   }
 
   @media (prefers-reduced-motion: reduce) {

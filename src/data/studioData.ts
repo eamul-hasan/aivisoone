@@ -1,63 +1,25 @@
-export interface ServiceItem {
+export interface AudienceItem {
   number: string;
   title: string;
-  summary: string;
+  description: string;
 }
-
-export interface AudienceItem {
-  id: 'Business Owners' | 'Brands' | 'Content Creators';
-  title: string;
-  summary: string;
-}
-
-export const SERVICES: ServiceItem[] = [
-  {
-    number: '01',
-    title: 'AI Video Production',
-    summary: 'Studio-grade brand films and visual campaigns produced with speed and precision.',
-  },
-  {
-    number: '02',
-    title: 'UGC Ads',
-    summary: 'High-converting creator-style ad creative built to capture attention and drive action.',
-  },
-  {
-    number: '03',
-    title: 'Social Media Content',
-    summary: 'Consistent short-form and editorial storytelling tailored to your brand voice.',
-  },
-  {
-    number: '04',
-    title: 'Video Editing',
-    summary: 'Refined pacing, color, and sound design that elevate every frame into authority.',
-  },
-  {
-    number: '05',
-    title: 'Brand Growth Strategy',
-    summary: 'A focused 90-day creative roadmap aligning content output with measurable growth.',
-  },
-];
 
 export const AUDIENCES: AudienceItem[] = [
   {
-    id: 'Business Owners',
+    number: '01',
     title: 'Business Owners',
-    summary: 'Turn attention into consistent inbound demand without managing production yourself.',
+    description: 'Attract attention, establish authority, and convert interest into growth.',
   },
   {
-    id: 'Brands',
+    number: '02',
     title: 'Brands',
-    summary: 'Elevate visual presence with cohesive campaigns, modern aesthetics, and scalable video.',
+    description: 'Elevate perception with cohesive creative direction powered by AI content.',
   },
   {
-    id: 'Content Creators',
+    number: '03',
     title: 'Content Creators',
-    summary: 'Multiply output and polish your creative direction without burning out on editing.',
+    description: 'Scale high-impact content and creative strategy without losing your voice.',
   },
 ];
 
-export const CONTACT_INFO = {
-  email: 'aivisostudio24@gmail.com',
-  instagramHandle: '@aivisostudio',
-  instagramUrl: 'https://instagram.com/aivisostudio',
-};
+export const STUDIO_EMAIL = 'aivisostudio24@gmail.com';
